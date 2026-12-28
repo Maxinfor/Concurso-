@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d9f6e">
+<title>ConcursoPro — Estudo Organizado</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --green:#0d9f6e; --green-light:#d1fae5; --green-dark:#0b8a5e;
+  --bg:#f1f3f7; --card:#fff; --text:#1c1f2a; --muted:#7a8194;
+  --border:#e9ebf3; --danger:#dc2626; --warn:#f59e0b;
+  --blue:#3b82f6; --purple:#8b5cf6; --pink:#ec4899; --orange:#f97316;
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--text); padding-bottom:150px; }
+
+/* TOPBAR */
+.topbar {
+  position:sticky; top:0; z-index:100;
+  background:var(--card); padding:12px 16px;
+  display:flex; justify-content:space-between; align-items:center;
+  border-bottom:1px solid var(--border);
+}
+.brand { display:flex; align-items:center; gap:8px; }
+.brand-icon { background:var(--green); color:#fff; font-weight:800; padding:6px 10px; border-radius:8px; font-size:13px; }
+.brand-text { font-weight:800; font-size:15px; }
+.brand-text span { color:var(--green); }
+.topbar-icons { display:flex; gap:14px; color:var(--muted); font-size:18px; }
+.topbar-icons i { cursor:pointer; }
+
+/* CONTEÚDO */
+.content { padding:14px; display:none; }
+.content.active { display:block; }
+.page-title { font-size:19px; font-weight:700; margin-bottom:10px; }
+.page-sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+
+.card { background:var(--card); border-radius:14px; padding:14px; border:1px solid var(--border); margin-bottom:12px; }
+.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.card-header h2 { font-size:15px; }
+
+.input, textarea, select {
+  width:100%; padding:12px; border:1px solid var(--border);
+  border-radius:10px; font-size:15px; background:var(--card); color:var(--text);
+  margin-bottom:10px; font-family:inherit;
+}
+textarea { min-height:80px; resize:vertical; }
+.label { font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px; display:block; }
+
+.btn {
+  background:var(--green); color:#fff; border:none; padding:12px;
+  border-radius:10px; font-weight:700; cursor:pointer; font-size:14px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; margin-bottom:8px;
+}
+.btn:active { transform:scale(0.97); }
+.btn-outline { background:var(--card); color:var(--text); border:1px solid var(--border); }
+.btn-sm { padding:8px 10px; font-size:12.5px; width:auto; margin:0; }
+.btn-danger { background:var(--danger); }
+
+/* NAV */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:var(--card); border-top:1px solid var(--border);
+  display:flex; padding:6px 2px; z-index:100;
+}
+.nav-item {
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  color:var(--muted); font-size:9.5px; padding:6px 2px;
+  border-radius:8px; flex:1; cursor:pointer;
+}
+.nav-item i { font-size:16px; }
+.nav-item.active { color:var(--green); font-weight:700; }
+
+/* FAB */
+.fab {
+  position:fixed; bottom:78px; right:14px; z-index:200;
+  width:60px; height:60px; border-radius:50%;
+  background:var(--green); color:#fff; border:none;
+  box-shadow:0 8px 24px rgba(13,159,110,.5);
+  font-size:22px; cursor:pointer; display:grid; place-items:center;
+}
+.fab:active { transform:scale(0.9); }
+
+/* STATS */
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.stat-card { background:var(--card); border-radius:14px; padding:14px; border:1px solid var(--border); text-align:center; }
+.stat-num { font-size:24px; font-weight:800; color:var(--green); }
+.stat-label { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* MATÉRIA CARD */
+.materia-card {
+  background:var(--card); border-radius:14px;
+  border:1px solid var(--border); margin-bottom:12px;
+  overflow:hidden;
+}
+.materia-header {
+  padding:14px; display:flex; justify-content:space-between; align-items:center;
+  border-left:5px solid var(--green);
+  cursor:pointer;
+}
+.materia-header.cor-1 { border-left-color:var(--green); }
+.materia-header.cor-2 { border-left-color:var(--blue); }
+.materia-header.cor-3 { border-left-color:var(--purple); }
+.materia-header.cor-4 { border-left-color:var(--pink); }
+.materia-header.cor-5 { border-left-color:var(--orange); }
+.materia-header.cor-6 { border-left-color:var(--danger); }
+
+.materia-name { font-weight:800; font-size:15px; display:flex; align-items:center; gap:6px; }
+.materia-info { font-size:11.5px; color:var(--muted); margin-top:3px; }
+.materia-actions { display:flex; gap:6px; }
+
+.materia-body { padding:0 14px 14px; display:none; }
+.materia-body.open { display:block; }
+
+.progress { height:8px; background:var(--border); border-radius:99px; overflow:hidden; margin:8px 0; }
+.progress > div { height:100%; background:var(--green); transition:width .5s; }
+
+/* DISCIPLINA */
+.disc-card {
+  background:var(--bg); border-radius:10px;
+  padding:10px; margin-bottom:8px;
+  border:1px solid var(--border);
+}
+.disc-header {
+  display:flex; justify-content:space-between; align-items:center;
+  gap:6px; margin-bottom:6px;
+}
+.disc-name { font-weight:700; font-size:13.5px; }
+.disc-info { font-size:11px; color:var(--muted); }
+
+.topicos-list { margin-top:6px; }
+.topico-item {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 8px; background:var(--card); border-radius:6px;
+  margin-bottom:4px; font-size:12.5px; cursor:pointer;
+}
+.topico-item.done { opacity:.55; text-decoration:line-through; }
+.topico-item input { width:16px; height:16px; accent-color:var(--green); }
+
+/* CHIPS */
+.chip { background:var(--border); color:var(--text); padding:3px 8px; border-radius:20px; font-size:10.5px; font-weight:700; }
+.chip.ok { background:var(--green-light); color:#065f46; }
+.chip.pend { background:#fef3c7; color:#92400e; }
+
+.row-card {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  padding:10px; border:1px solid var(--border); border-radius:10px;
+  margin-bottom:8px; background:var(--card);
+}
+.row-card small { color:var(--muted); font-size:11.5px; }
+.row-card strong { font-size:14px; }
+
+.empty-state { text-align:center; padding:20px 0; color:var(--muted); }
+.empty-state i { font-size:34px; margin-bottom:8px; opacity:.4; }
+.empty-state p { font-size:14px; }
+
+/* TABS */
+.tabs { display:flex; gap:6px; margin-bottom:12px; overflow-x:auto; }
+.tab { padding:8px 14px; background:var(--card); border:1px solid var(--border); border-radius:20px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.tab.active { background:var(--green); color:#fff; border-color:var(--green); }
+
+/* CALENDÁRIO SIMPLES */
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+.cal-day-h { font-size:10px; text-align:center; color:var(--muted); padding:4px 0; font-weight:700; }
+.cal-cell {
+  background:var(--card); border-radius:6px; padding:4px;
+  min-height:68px; font-size:10.5px; border:1px solid var(--border);
+}
+.cal-cell.today { border-color:var(--green); border-width:2px; }
+.cal-cell .day-num { font-weight:800; color:var(--muted); font-size:11px; }
+.event-pill { background:var(--green-light); color:#065f46; padding:1px 4px; border-radius:4px; font-size:9px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.event-pill.prova { background:#fee2e2; color:#991b1b; }
+
+/* MODAL */
+.modal-backdrop {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background:rgba(0,0,0,.5); z-index:500;
+  display:none; align-items:center; justify-content:center; padding:20px;
+}
+.modal-backdrop.show { display:flex; }
+.modal { background:var(--card); border-radius:16px; padding:20px; width:100%; max-width:420px; max-height:85vh; overflow-y:auto; }
+.modal h3 { font-size:16px; margin-bottom:12px; }
+
+.toast {
+  position:fixed; bottom:160px; left:50%; transform:translateX(-50%);
+  background:var(--green); color:#fff; padding:12px 22px; border-radius:24px;
+  font-weight:700; font-size:14px; z-index:999; box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+
+/* COLOR PICKER */
+.cores { display:flex; gap:8px; margin-bottom:10px; }
+.cor-opt { width:36px; height:36px; border-radius:50%; cursor:pointer; border:3px solid transparent; }
+.cor-opt.selected { border-color:#111; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-icon">CP</span>
+    <span class="brand-text">CONCURSO<span>PRO</span></span>
+  </div>
+  <div class="topbar-icons">
+    <i class="fa-solid fa-download" id="btnExport" title="Backup"></i>
+    <i class="fa-solid fa-upload" id="btnImport" title="Importar"></i>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div class="content active" id="page-painel">
+  <h1 class="page-title">Painel</h1>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" id="sMaterias">0</div><div class="stat-label">Matérias</div></div>
+    <div class="stat-card"><div class="stat-num" id="sDisciplinas">0</div><div class="stat-label">Disciplinas</div></div>
+    <div class="stat-card"><div class="stat-num" id="sTopicos">0</div><div class="stat-label">Tópicos estudados</div></div>
+    <div class="stat-card"><div class="stat-num" id="sPct">0%</div><div class="stat-label">Progresso geral</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Progresso geral</h2></div>
+    <div class="progress"><div id="barGeral" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>📅 Próxima prova</h2></div>
+    <div id="infoProva" class="empty-state"><i class="fa-solid fa-calendar"></i><p>Nenhuma data cadastrada</p></div>
+  </div>
+</div>
+
+<!-- MATÉRIAS E DISCIPLINAS -->
+<div class="content" id="page-materias">
+  <h1 class="page-title">Matérias e Disciplinas</h1>
+  <p class="page-sub">Adicione matérias e dentro delas as disciplinas</p>
+
+  <div class="card">
+    <div class="card-header"><h2>➕ Nova matéria</h2></div>
+    <input id="matNome" class="input" placeholder="Ex.: Direito, Português, RLM...">
+    <label class="label">Cor</label>
+    <div class="cores" id="coresMateria">
+      <div class="cor-opt selected" data-cor="1" style="background:#0d9f6e;"></div>
+      <div class="cor-opt" data-cor="2" style="background:#3b82f6;"></div>
+      <div class="cor-opt" data-cor="3" style="background:#8b5cf6;"></div>
+      <div class="cor-opt" data-cor="4" style="background:#ec4899;"></div>
+      <div class="cor-opt" data-cor="5" style="background:#f97316;"></div>
+      <div class="cor-opt" data-cor="6" style="background:#dc2626;"></div>
+    </div>
+    <button class="btn" id="btnAddMateria"><i class="fa-solid fa-plus"></i> Adicionar Matéria</button>
+  </div>
+
+  <div id="listaMaterias"></div>
+</div>
+
+<!-- CALENDÁRIO -->
+<div class="content" id="page-calendario">
+  <h1 class="page-title">Calendário de Estudo</h1>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <button class="btn btn-outline btn-sm" id="prevMes"><i class="fa-solid fa-chevron-left"></i></button>
+      <strong id="mesAtual" style="text-transform:capitalize;font-size:15px;"></strong>
+      <button class="btn btn-outline btn-sm" id="nextMes"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>📌 Prova</h2></div>
+    <input id="dataProva" class="input" type="date">
+    <input id="nomeProva" class="input" placeholder="Nome do concurso">
+    <button class="btn" id="btnSalvarProva"><i class="fa-solid fa-save"></i> Salvar</button>
+  </div>
+</div>
+
+<!-- SIMULADOS -->
+<div class="content" id="page-simulados">
+  <h1 class="page-title">Simulados</h1>
+  <div class="card">
+    <input id="simNome" class="input" placeholder="Nome do simulado">
+    <input id="simNota" type="number" step="0.1" min="0" max="10" class="input" placeholder="Nota (0-10)" inputmode="decimal">
+    <button class="btn" id="btnAddSimulado"><i class="fa-solid fa-plus"></i> Registrar</button>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Histórico</h2><span class="chip" id="totalSim">0</span></div>
+    <div id="listaSim"></div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fabAdd"><i class="fa-solid fa-plus"></i></button>
+
+<!-- NAV -->
+<div class="bottom-nav">
+  <a class="nav-item active" data-page="painel"><i class="fa-solid fa-house"></i>Painel</a>
+  <a class="nav-item" data-page="materias"><i class="fa-solid fa-book"></i>Matérias</a>
+  <a class="nav-item" data-page="calendario"><i class="fa-solid fa-calendar"></i>Agenda</a>
+  <a class="nav-item" data-page="simulados"><i class="fa-solid fa-clipboard-check"></i>Simulados</a>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ==================== UTILS ====================
+const LS = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+const $ = id => document.getElementById(id);
+const hojeISO = () => new Date().toISOString().slice(0,10);
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1500);
+}
+
+// ==================== DADOS ====================
+function getMaterias() { return LS.get("materias", []); }
+function setMaterias(m) { LS.set("materias", m); }
+function getSimulados() { return LS.get("simulados", []); }
+function setSimulados(s) { LS.set("simulados", s); }
+
+// ==================== NAV ====================
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const page = item.dataset.page;
+    document.querySelectorAll(".content").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    $("page-"+page).classList.add("active");
+    item.classList.add("active");
+    window.scrollTo(0,0);
+    if (page === "painel") renderPainel();
+    if (page === "materias") renderMaterias();
+    if (page === "calendario") renderCalendario();
+    if (page === "simulados") renderSimulados();
+  });
+});
+
+// ==================== BACKUP ====================
+$("btnExport").onclick = () => {
+  const dados = {};
+  ["materias","simulados","prova"].forEach(k => {
+    const v = localStorage.getItem(k); if (v) dados[k] = JSON.parse(v);
+  });
+  const blob = new Blob([JSON.stringify(dados,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `concurso-${hojeISO()}.json`; a.click();
+  URL.revokeObjectURL(url);
+  toast("✅ Backup salvo");
+};
+$("btnImport").onclick = () => {
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = ".json";
+  input.onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const dados = JSON.parse(ev.target.result);
+        Object.entries(dados).forEach(([k,v]) => localStorage.setItem(k, JSON.stringify(v)));
+        alert("✅ Backup importado!"); location.reload();
+      } catch { alert("❌ Arquivo inválido"); }
+    };
+    r.readAsText(file);
+  };
+  input.click();
+};
+
+// ==================== COR PICKER ====================
+let corSelecionada = 1;
+document.querySelectorAll(".cor-opt").forEach(el => {
+  el.addEventListener("click", () => {
+    document.querySelectorAll(".cor-opt").forEach(c => c.classList.remove("selected"));
+    el.classList.add("selected");
+    corSelecionada = Number(el.dataset.cor);
+  });
+});
+
+// ==================== ADICIONAR MATÉRIA ====================
+$("btnAddMateria").onclick = () => {
+  const nome = $("matNome").value.trim();
+  if (!nome) { alert("Informe o nome da matéria"); return; }
+  const materias = getMaterias();
+  materias.push({
+    id: Date.now(),
+    nome,
+    cor: corSelecionada,
+    disciplinas: []
+  });
+  setMaterias(materias);
+  $("matNome").value = "";
+  renderMaterias();
+  renderPainel();
+  toast("✅ Matéria adicionada");
+};
+
+// ==================== RENDER MATÉRIAS ====================
+function renderMaterias() {
+  const materias = getMaterias();
+  const cont = $("listaMaterias");
+  if (!materias.length) {
+    cont.innerHTML = `<div class="empty-state"><i class="fa-solid fa-book"></i>
+      <p><strong>Nenhuma matéria ainda</strong></p>
+      <small>Adicione uma matéria acima</small></div>`;
+    return;
+  }
+  cont.innerHTML = materias.map((m, mi) => {
+    const totalTopicos = m.disciplinas.reduce((a,d) => a + (d.topicos?.length||0), 0);
+    const feitos = m.disciplinas.reduce((a,d) => a + (d.topicos?.filter(t=>t.feito).length||0), 0);
+    const pct = totalTopicos > 0 ? Math.round((feitos/totalTopicos)*100) : 0;
+    return `
+      <div class="materia-card">
+        <div class="materia-header cor-${m.cor}" onclick="toggleMateria(${m.id})">
+          <div style="flex:1;">
+            <div class="materia-name">📚 ${m.nome}</div>
+            <div class="materia-info">${m.disciplinas.length} disciplina${m.disciplinas.length!==1?'s':''} • ${feitos}/${totalTopicos} tópicos</div>
+          </div>
+          <div class="materia-actions">
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();abrirAddDisciplina(${m.id})" title="Adicionar disciplina">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();removerMateria(${m.id})" title="Remover">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+        <div class="materia-body" id="body-mat-${m.id}">
+          <div class="progress"><div style="width:${pct}%"></div></div>
+          ${m.disciplinas.length === 0
+            ? `<div class="empty-state" style="padding:12px 0;"><small>Nenhuma disciplina ainda</small></div>`
+            : m.disciplinas.map((d, di) => renderDisciplina(m.id, d)).join("")
+          }
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderDisciplina(matId, d) {
+  const totalT = d.topicos?.length || 0;
+  const feitosT = d.topicos?.filter(t => t.feito).length || 0;
+  const pct = totalT > 0 ? Math.round((feitosT/totalT)*100) : 0;
+  return `
+    <div class="disc-card">
+      <div class="disc-header">
+        <div style="flex:1;">
+          <div class="disc-name">📖 ${d.nome}</div>
+          <div class="disc-info">${feitosT}/${totalT} tópicos ${d.metaHoras?`• Meta: ${d.metaHoras}h`:""}</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="abrirAddTopico(${matId},${d.id})" title="Adicionar tópico"><i class="fa-solid fa-plus"></i></button>
+        <button class="btn btn-outline btn-sm" onclick="removerDisciplina(${matId},${d.id})"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <div class="topicos-list">
+        ${d.topicos?.length
+          ? d.topicos.map((t,ti) => `
+            <label class="topico-item ${t.feito?'done':''}">
+              <input type="checkbox" ${t.feito?'checked':''} onchange="toggleTopico(${matId},${d.id},${ti})">
+              <span>${t.nome}</span>
+            </label>`).join("")
+          : `<div style="font-size:11.5px;color:var(--muted);text-align:center;padding:6px;">Nenhum tópico. Toque em + para adicionar</div>`
+        }
+      </div>
+    </div>`;
+}
+
+window.toggleMateria = id => {
+  const body = $("body-mat-"+id);
+  if (body) body.classList.toggle("open");
+};
+
+window.removerMateria = id => {
+  if (!confirm("Remover matéria e todas suas disciplinas?")) return;
+  const m = getMaterias().filter(x => x.id !== id);
+  setMaterias(m);
+  renderMaterias(); renderPainel();
+};
+
+window.removerDisciplina = (matId, discId) => {
+  if (!confirm("Remover disciplina?")) return;
+  const m = getMaterias();
+  const mat = m.find(x => x.id === matId);
+  if (mat) mat.disciplinas = mat.disciplinas.filter(d => d.id !== discId);
+  setMaterias(m);
+  renderMaterias(); renderPainel();
+};
+
+// ==================== ABRIR MODAL ADD DISCIPLINA ====================
+window.abrirAddDisciplina = matId => {
+  $("modalContent").innerHTML = `
+    <h3>➕ Nova disciplina</h3>
+    <label class="label">Nome da disciplina</label>
+    <input id="discNome" class="input" placeholder="Ex.: Direito Constitucional">
+    <label class="label">Meta de horas (opcional)</label>
+    <input id="discMeta" type="number" class="input" placeholder="Ex.: 40" inputmode="numeric">
+    <label class="label">Tópicos (um por linha, opcional)</label>
+    <textarea id="discTopicos" placeholder="Princípios fundamentais&#10;Direitos e garantias&#10;Organização do Estado"></textarea>
+    <button class="btn" id="btnAddDisc"><i class="fa-solid fa-save"></i> Adicionar</button>
+    <button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+  `;
+  $("modalBackdrop").classList.add("show");
+  $("btnAddDisc").onclick = () => {
+    const nome = $("discNome").value.trim();
+    if (!nome) { alert("Informe o nome"); return; }
+    const metaHoras = Number($("discMeta").value) || 0;
+    const topicos = $("discTopicos").value.split("\n").map(s => s.trim()).filter(Boolean)
+      .map(nome => ({ nome, feito: false }));
+    const m = getMaterias();
+    const mat = m.find(x => x.id === matId);
+    if (mat) mat.disciplinas.push({ id: Date.now(), nome, metaHoras, topicos });
+    setMaterias(m);
+    fecharModal();
+    renderMaterias(); renderPainel();
+    // Abre automaticamente a matéria
+    setTimeout(() => { const b = $("body-mat-"+matId); if (b) b.classList.add("open"); }, 100);
+    toast("✅ Disciplina adicionada");
+  };
+};
+
+window.abrirAddTopico = (matId, discId) => {
+  $("modalContent").innerHTML = `
+    <h3>➕ Novos tópicos</h3>
+    <label class="label">Um por linha</label>
+    <textarea id="topicosInput" placeholder="Tópico 1&#10;Tópico 2&#10;Tópico 3"></textarea>
+    <button class="btn" id="btnAddTop"><i class="fa-solid fa-save"></i> Adicionar</button>
+    <button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+  `;
+  $("modalBackdrop").classList.add("show");
+  $("btnAddTop").onclick = () => {
+    const linhas = $("topicosInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!linhas.length) { alert("Digite pelo menos um tópico"); return; }
+    const m = getMaterias();
+    const mat = m.find(x => x.id === matId);
+    const disc = mat?.disciplinas.find(d => d.id === discId);
+    if (disc) {
+      disc.topicos = disc.topicos || [];
+      linhas.forEach(nome => disc.topicos.push({ nome, feito: false }));
+    }
+    setMaterias(m);
+    fecharModal();
+    renderMaterias(); renderPainel();
+    toast(`✅ ${linhas.length} tópico${linhas.length>1?'s':''} adicionado${linhas.length>1?'s':''}`);
+  };
+};
+
+window.toggleTopico = (matId, discId, topIdx) => {
+  const m = getMaterias();
+  const mat = m.find(x => x.id === matId);
+  const disc = mat?.disciplinas.find(d => d.id === discId);
+  if (disc?.topicos?.[topIdx]) {
+    disc.topicos[topIdx].feito = !disc.topicos[topIdx].feito;
+    setMaterias(m);
+    renderMaterias();
+    renderPainel();
+  }
+};
+
+window.fecharModal = () => {
+  $("modalBackdrop").classList.remove("show");
+};
+$("modalBackdrop").addEventListener("click", e => {
+  if (e.target === $("modalBackdrop")) fecharModal();
+});
+
+// ==================== PAINEL ====================
+function renderPainel() {
+  const materias = getMaterias();
+  const totalDisc = materias.reduce((a,m) => a + m.disciplinas.length, 0);
+  const totalTop = materias.reduce((a,m) => a + m.disciplinas.reduce((b,d) => b + (d.topicos?.length||0), 0), 0);
+  const feitosTop = materias.reduce((a,m) => a + m.disciplinas.reduce((b,d) => b + (d.topicos?.filter(t=>t.feito).length||0), 0), 0);
+  const pct = totalTop > 0 ? Math.round((feitosTop/totalTop)*100) : 0;
+
+  $("sMaterias").textContent = materias.length;
+  $("sDisciplinas").textContent = totalDisc;
+  $("sTopicos").textContent = `${feitosTop}/${totalTop}`;
+  $("sPct").textContent = pct + "%";
+  $("barGeral").style.width = pct + "%";
+
+  // Info da prova
+  const prova = LS.get("prova", null);
+  if (prova?.data) {
+    const dias = Math.ceil((new Date(prova.data) - new Date()) / (1000*60*60*24));
+    $("infoProva").className = "";
+    $("infoProva").innerHTML = `
+      <div style="font-weight:700;font-size:15px;">${prova.nome || "Prova"}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">📅 ${new Date(prova.data+"T00:00:00").toLocaleDateString("pt-BR")}</div>
+      <div style="font-size:14px;color:${dias>0?'var(--green)':'var(--danger)'};font-weight:800;margin-top:8px;">${dias>0 ? `${dias} dias restantes` : dias===0 ? "É HOJE!" : `${-dias} dias atrás`}</div>
+    `;
+  }
+}
+
+// ==================== CALENDÁRIO ====================
+let mesRef = new Date();
+function renderCalendario() {
+  const prova = LS.get("prova", null);
+  if (prova) {
+    $("dataProva").value = prova.data || "";
+    $("nomeProva").value = prova.nome || "";
+  }
+  const ano = mesRef.getFullYear(), mes = mesRef.getMonth();
+  $("mesAtual").textContent = mesRef.toLocaleDateString("pt-BR", {month:"long", year:"numeric"});
+  const grid = $("calGrid");
+  grid.innerHTML = "";
+
+  ["D","S","T","Q","Q","S","S"].forEach(d => {
+    const h = document.createElement("div");
+    h.className = "cal-day-h"; h.textContent = d; grid.appendChild(h);
+  });
+
+  const primeiro = new Date(ano, mes, 1).getDay();
+  const dias = new Date(ano, mes+1, 0).getDate();
+  const hoje = new Date();
+
+  for (let i = 0; i < primeiro; i++) {
+    const c = document.createElement("div"); c.className = "cal-cell"; c.style.opacity=.3; grid.appendChild(c);
+  }
+  for (let d = 1; d <= dias; d++) {
+    const cell = document.createElement("div");
+    cell.className = "cal-cell";
+    if (d === hoje.getDate() && mes === hoje.getMonth() && ano === hoje.getFullYear()) cell.classList.add("today");
+    const dateStr = `${ano}-${String(mes+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    cell.innerHTML = `<div class="day-num">${d}</div>`;
+    if (prova?.data === dateStr) {
+      cell.innerHTML += `<div class="event-pill prova">🚨 Prova</div>`;
+    }
+    // Distribui disciplinas (2 por dia alternado)
+    const materias = getMaterias();
+    const todas = [];
+    materias.forEach(m => m.disciplinas.forEach(d => todas.push({mat:m.nome, disc:d.nome})));
+    if (todas.length && d % 2 === 0) {
+      const idx = (d - 1 + mes*5) % todas.length;
+      const item = todas[idx];
+      cell.innerHTML += `<div class="event-pill">📚 ${item.disc}</div>`;
+    }
+    grid.appendChild(cell);
+  }
+}
+$("prevMes").onclick = () => { mesRef.setMonth(mesRef.getMonth()-1); renderCalendario(); };
+$("nextMes").onclick = () => { mesRef.setMonth(mesRef.getMonth()+1); renderCalendario(); };
+$("btnSalvarProva").onclick = () => {
+  LS.set("prova", { data: $("dataProva").value, nome: $("nomeProva").value.trim() });
+  toast("✅ Prova salva");
+  renderCalendario();
+  renderPainel();
+};
+
+// ==================== SIMULADOS ====================
+function renderSimulados() {
+  const lista = getSimulados();
+  $("totalSim").textContent = lista.length;
+  const cont = $("listaSim");
+  if (!lista.length) {
+    cont.innerHTML = `<div class="empty-state"><i class="fa-solid fa-clipboard-check"></i><p>Nenhum simulado</p></div>`;
+    return;
+  }
+  lista.sort((a,b) => (b.data||"").localeCompare(a.data||""));
+  cont.innerHTML = lista.map((s, i) => `
+    <div class="row-card">
+      <div style="flex:1;">
+        <strong>${s.nome}</strong><br>
+        <small>📅 ${new Date(s.data).toLocaleDateString("pt-BR")}</small>
+      </div>
+      <div style="font-size:20px;font-weight:800;color:${s.nota>=7?'var(--green)':s.nota>=5?'var(--warn)':'var(--danger)'};">${s.nota.toFixed(1)}</div>
+      <button class="btn btn-outline btn-sm" onclick="removerSimulado(${i})"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  `).join("");
+}
+window.removerSimulado = i => {
+  const lista = getSimulados();
+  lista.splice(i, 1);
+  setSimulados(lista);
+  renderSimulados();
+};
+$("btnAddSimulado").onclick = () => {
+  const nome = $("simNome").value.trim();
+  const nota = parseFloat($("simNota").value);
+  if (!nome || isNaN(nota)) { alert("Informe nome e nota"); return; }
+  const lista = getSimulados();
+  lista.push({ nome, nota, data: new Date().toISOString() });
+  setSimulados(lista);
+  $("simNome").value = ""; $("simNota").value = "";
+  renderSimulados();
+  toast("✅ Simulado salvo");
+};
+
+// ==================== FAB ====================
+$("fabAdd").onclick = () => {
+  // Vai para a página de matérias
+  document.querySelector('[data-page="materias"]').click();
+  setTimeout(() => $("matNome").focus(), 300);
+};
+
+// ==================== INIT ====================
+renderPainel();
+renderMaterias();
+renderCalendario();
+renderSimulados();
+</script>
+</body>
+</html>
